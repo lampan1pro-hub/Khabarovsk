@@ -636,4 +636,121 @@ function update(dt){
     c.userData.speed += accel * dt;
     c.userData.speed *= 0.98;
     const maxSpeed = c.userData.type==='sport'?45: c.userData.type==='bus'?18:30;
-    c.userData.speed = Math.max
+    c.userData.speed = Math.max(-8, Math.min(maxSpeed, c.userData.speed));
+
+    // руль
+    const steer = joyVec.x * 2.2 * dt * Math.min(1, Math.abs(c.userData.speed)/8);
+    c.rotation.y -= steer * Math.sign(c.userData.speed || 1);
+
+    // движение
+    c.position.x += Math.sin(c.rotation.y) * c.userData.speed * dt;
+    c.position.z += Math.cos(c.rotation.y) * c.userData.speed * dt;
+
+    // границы
+    c.position.x = Math.max(-CITY, Math.min(CITY, c.position.x));
+    c.position.z = Math.max(-CITY, Math.min(CITY, c.position.z));
+
+    // игрок "в машине"
+    player.position.copy(c.position);
+    player.rotation.y = c.rotation.y;
+    camYaw = c.rotation.y;
+
+    // поиск ближайшей машины для выхода — не нужно, просто выходим
+  }
+
+  // поиск ближайшей машины (для входа пешком)
+  if(!state.inCar){
+    let best = null, bestD = 6;
+    for(const c of cars){
+      if(c.userData.occupied) continue;
+      const d = player.position.distanceTo(c.position);
+      if(d < bestD){ bestD = d; best = c; }
+    }
+    state.nearCar = best;
+  } else {
+    state.nearCar = null;
+  }
+
+  // пешеходы
+  for(const p of peds){
+    p.position.x += Math.sin(p.userData.dir) * p.userData.speed * dt;
+    p.position.z += Math.cos(p.userData.dir) * p.userData.speed * dt;
+    if(Math.random()<0.01) p.userData.dir += (Math.random()-0.5)*2;
+    if(p.position.x < -CITY || p.position.x > CITY) p.userData.dir = Math.PI - p.userData.dir;
+    if(p.position.z < -40 || p.position.z > CITY) p.userData.dir = -p.userData.dir;
+  }
+
+  // ИИ преследователя
+  if(state.chaser){
+    const ch = state.chaser;
+    const dx = player.position.x - ch.position.x;
+    const dz = player.position.z - ch.position.z;
+    const targetAngle = Math.atan2(dx, dz);
+    let diff = targetAngle - ch.rotation.y;
+    while(diff > Math.PI) diff -= Math.PI*2;
+    while(diff < -Math.PI) diff += Math.PI*2;
+    ch.rotation.y += diff * 1.5 * dt;
+    const speed = 18;
+    ch.position.x += Math.sin(ch.rotation.y) * speed * dt;
+    ch.position.z += Math.cos(ch.rotation.y) * speed * dt;
+    // урон при близости
+    if(Math.hypot(dx,dz) < 5 && Math.random()<0.02){
+      state.hp -= 1;
+    }
+  }
+
+  // маркер цели (пульсирующий цилиндр)
+  if(state.missionTarget){
+    if(!state.marker){
+      state.marker = new THREE.Mesh(new THREE.CylinderGeometry(3,3,6,12,1,true), M.marker);
+      state.marker.position.copy(state.missionTarget);
+      state.marker.position.y = 3;
+      scene.add(state.marker);
+    } else {
+      state.marker.position.copy(state.missionTarget);
+      state.marker.position.y = 3 + Math.sin(performance.now()*0.003)*0.5;
+    }
+  } else if(state.marker){
+    scene.remove(state.marker); state.marker = null;
+  }
+
+  updateMissions(dt);
+  updateHUD();
+}
+
+/* ---------- Рендер-цикл ---------- */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now - last)/1000);
+  last = now;
+  update(dt);
+  updateCamera(dt);
+  renderer.render(scene, camera);
+  drawMinimap();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Запуск ---------- */
+document.getElementById('playBtn').addEventListener('click', ()=>{
+  document.getElementById('start').style.display = 'none';
+  if(state.mission === 0){
+    setTimeout(()=> nextMission(500), 500);
+  } else {
+    // продолжаем с сохранения
+    if(state.mission < missions.length){
+      setTimeout(()=> nextMission(1500), 500);
+    } else {
+      elObj.textContent = 'Сюжет пройден. Свободная игра!';
+    }
+  }
+  requestAnimationFrame(loop);
+});
+
+addEventListener('resize', ()=>{
+  renderer.setSize(W(), H());
+  camera.aspect = W()/H();
+  camera.updateProjectionMatrix();
+});
+</script>
+</body>
+</html>
