@@ -21,17 +21,17 @@
   #controls{position:fixed;inset:0;pointer-events:none;z-index:6}
   .btn{position:absolute;pointer-events:auto;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;backdrop-filter:blur(3px)}
   .btn:active{background:rgba(255,255,255,.35)}
-  #joy{left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.35);position:absolute;pointer-events:auto}
+  #joy{left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.35);position:absolute;pointer-events:auto;touch-action:none}
   #joyKnob{position:absolute;left:46px;top:46px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 8px rgba(0,0,0,.4)}
   #bGas{right:16px;bottom:calc(120px + env(safe-area-inset-bottom));width:78px;height:78px;background:rgba(80,220,120,.28)}
   #bBrake{right:108px;bottom:calc(40px + env(safe-area-inset-bottom));width:66px;height:66px;background:rgba(255,90,90,.28)}
   #bEnter{right:16px;bottom:calc(38px + env(safe-area-inset-bottom));width:78px;height:78px;background:rgba(80,180,255,.3)}
   #bAct{right:108px;bottom:calc(120px + env(safe-area-inset-bottom));width:66px;height:66px;background:rgba(255,180,80,.3)}
-  #bShoot{right:16px;bottom:calc(210px + env(safe-area-inset-bottom));width:62px;height:62px;background:rgba(255,80,80,.32);display:none}
+  #bShoot{right:16px;bottom:calc(210px + env(safe-area-inset-bottom));width:62px;height:62px;background:rgba(255,80,80,.32)}
   #start{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#1b2a3a,#080b10);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:20;padding:22px;text-align:center}
   #start h1{font-size:26px;color:#ffd34d;letter-spacing:1px;text-shadow:0 2px 10px rgba(255,211,77,.4)}
   #start p{font-size:13px;opacity:.85;max-width:360px;line-height:1.5}
-  #start button{padding:15px 34px;font-size:19px;border-radius:16px;border:none;background:linear-gradient(180deg,#ffd34d,#f0a92a);color:#111;font-weight:800;box-shadow:0 6px 20px rgba(255,180,40,.4)}
+  #start button{padding:15px 34px;font-size:19px;border-radius:16px;border:none;background:linear-gradient(180deg,#ffd34d,#f0a92a);color:#111;font-weight:800;box-shadow:0 6px 20px rgba(255,180,40,.4);cursor:pointer}
   #loadStatus{font-size:12px;opacity:.65;margin-top:6px;min-height:16px}
   @media (orientation:landscape){
     #joy{width:112px;height:112px}
@@ -65,32 +65,53 @@
 <div id="start">
   <h1>ХАБАРОВСК 3D</h1>
   <p>Мини-GTA: Амур, мост, набережная, сопки, трафик. 6 миссий, угон машин, стрельба.</p>
-  <p>Джойстик — ходьба / руль. <b>ГАЗ</b>/<b>ТОРМ</b> — в машине. <b>ВХОД</b> — сесть/выйти. <b>ДЕЙСТВ</b> — миссии. <b>🔫</b> — выстрел.</p>
-  <button id="playBtn">ИГРАТЬ</button>
+  <p>Джойстик — ходьба/руль. <b>ГАЗ</b>/<b>ТОРМ</b> — в машине. <b>ВХОД</b> — сесть/выйти. <b>ДЕЙСТВ</b> — миссии. <b>🔫</b> — выстрел.</p>
+  <button id="playBtn" disabled>ИГРАТЬ</button>
   <div id="loadStatus">Загрузка движка…</div>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-  }
-}
-</script>
 <script type="module">
 /* ============================================================
-   ХАБАРОВСК 3D — мини-GTA (ES module, Three.js r160)
+   ХАБАРОВСК 3D — мини-GTA
+   Без importmap: грузим three через динамический import() с fallback
    ============================================================ */
 const loadStatus = document.getElementById('loadStatus');
+const playBtn = document.getElementById('playBtn');
+
+const CDNS = [
+  'https://unpkg.com/three@0.160.0/build/three.module.js',
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+  'https://esm.sh/three@0.160.0',
+];
+
+async function loadThree() {
+  for (const url of CDNS) {
+    try {
+      loadStatus.textContent = 'Загрузка: ' + new URL(url).host;
+      const mod = await Promise.race([
+        import(url),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 12000))
+      ]);
+      if (mod && (mod.Scene || mod.default?.Scene)) {
+        return mod.Scene ? mod : mod.default;
+      }
+    } catch (e) {
+      console.warn('CDN failed:', url, e.message);
+    }
+  }
+  throw new Error('Не удалось загрузить Three.js ни с одного CDN');
+}
+
 let THREE;
 try {
-  THREE = await import('three');
+  THREE = await loadThree();
   loadStatus.textContent = 'Движок загружен ✓';
 } catch (e) {
-  loadStatus.textContent = 'Ошибка загрузки движка: ' + e.message;
+  loadStatus.textContent = '❌ Ошибка: ' + e.message;
   throw e;
 }
 
+/* ---------- Инициализация ---------- */
 const W = () => innerWidth, H = () => innerHeight;
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -98,7 +119,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(W(), H());
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ec7e8);
@@ -159,14 +180,12 @@ scene.add(world);
 const CITY = 200;
 const RIVER_Z = -120;
 
-// Земля
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), M.grass);
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.01;
 ground.receiveShadow = true;
 world.add(ground);
 
-// Река
 const river = new THREE.Mesh(new THREE.PlaneGeometry(700, 90), M.water);
 river.rotation.x = -Math.PI / 2;
 river.position.set(0, 0.02, RIVER_Z);
@@ -209,7 +228,7 @@ for (let i = -2; i <= 2; i++) {
   addRoad(0, i * 70, CITY * 2, 20);
 }
 addRoad(0, -60, CITY * 2, 16);
-// Разметка
+
 const lines = new THREE.Group();
 for (let i = -2; i <= 2; i++) {
   const v = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, CITY * 2), M.roadLine);
@@ -249,13 +268,12 @@ for (let i = 0; i < bx.length; i++) {
   }
 }
 
-// Площадь
 const plaza = new THREE.Mesh(new THREE.CircleGeometry(22, 32), M.roadLine);
 plaza.rotation.x = -Math.PI / 2;
 plaza.position.set(0, 0.15, 0);
 world.add(plaza);
 
-// Парк
+// Деревья-парк
 function makeTree(x, z) {
   const g = new THREE.Group();
   const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 3, 6), M.trunk);
@@ -269,9 +287,7 @@ function makeTree(x, z) {
   g.position.set(x, 0, z);
   world.add(g);
 }
-for (let i = 0; i < 25; i++) {
-  makeTree(-90 + Math.random() * 180, 30 + Math.random() * 100);
-}
+for (let i = 0; i < 25; i++) makeTree(-90 + Math.random() * 180, 30 + Math.random() * 100);
 
 // Сопки
 for (let i = 0; i < 12; i++) {
@@ -318,7 +334,6 @@ function spawnCar(x, z, angle, type, mat) {
   const c = makeCar(mat, type);
   c.position.set(x, 0, z);
   c.rotation.y = angle;
-  c.userData.angle = angle;
   c.userData.speed = 0;
   c.userData.occupied = false;
   c.userData.ai = null;
@@ -339,7 +354,6 @@ for (let i = 0; i < 18; i++) {
     carBodyMats[i % carBodyMats.length]);
 }
 
-// Трафик-ИИ: маршруты по дорогам
 function setupTraffic(car) {
   const isVert = Math.random() < 0.5;
   const line = Math.floor(Math.random() * 5 - 2);
@@ -384,13 +398,13 @@ const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 10), M.ped);
 pHead.position.y = 2.2;
 pHead.castShadow = true;
 player.add(pHead);
-const pLeg = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.4), M.carBodyMats[1]);
+const pLeg = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.4), carBodyMats[1]);
 pLeg.position.y = 0.35;
 player.add(pLeg);
 player.position.set(0, 0, 30);
 scene.add(player);
 
-/* ---------- Звук двигателя (WebAudio) ---------- */
+/* ---------- Звук ---------- */
 let audioCtx = null, engineOsc = null, engineGain = null;
 function initAudio() {
   if (audioCtx) return;
@@ -403,7 +417,7 @@ function initAudio() {
     engineGain.gain.value = 0;
     engineOsc.connect(engineGain).connect(audioCtx.destination);
     engineOsc.start();
-  } catch (e) { }
+  } catch (e) { console.warn('audio:', e); }
 }
 function setEngineSound(speed) {
   if (!engineOsc) return;
@@ -416,7 +430,7 @@ const state = {
   hp: 100, money: 0, inCar: null, mission: 0,
   missionActive: false, missionTarget: null, missionTimer: 0,
   nearCar: null, marker: null, chaser: null, key: false,
-  bullets: [], shootCooldown: 0, started: false, kills: 0,
+  bullets: [], shootCooldown: 0, kills: 0,
 };
 
 /* ---------- Мини-карта ---------- */
@@ -434,17 +448,14 @@ function drawMinimap() {
     mctx.beginPath(); mctx.moveTo(s / 2 + i * 70 * scale, 0); mctx.lineTo(s / 2 + i * 70 * scale, s); mctx.stroke();
     mctx.beginPath(); mctx.moveTo(0, s / 2 + i * 70 * scale); mctx.lineTo(s, s / 2 + i * 70 * scale); mctx.stroke();
   }
-  // машины
   mctx.fillStyle = '#88c';
   for (const c of cars) {
     mctx.fillRect(s / 2 + c.position.x * scale - 2, s / 2 + c.position.z * scale - 2, 4, 4);
   }
-  // игрок
   mctx.fillStyle = '#ffd34d';
   mctx.beginPath();
   mctx.arc(s / 2 + player.position.x * scale, s / 2 + player.position.z * scale, 5, 0, Math.PI * 2);
   mctx.fill();
-  // цель
   if (state.missionTarget) {
     mctx.fillStyle = '#ff4444';
     mctx.beginPath();
@@ -483,23 +494,38 @@ function showDialog(name, text, dur = 4500) {
 const joy = document.getElementById('joy');
 const knob = document.getElementById('joyKnob');
 let joyVec = { x: 0, y: 0 };
-let touchId = null;
+let joyActive = false, joyPointerId = null;
 
 function joyStart(e) {
-  const t = e.changedTouches ? e.changedTouches[0] : e;
-  touchId = t.identifier !== undefined ? t.identifier : 'mouse';
-  joyMove(e);
+  e.preventDefault();
+  joyActive = true;
+  if (e.changedTouches) {
+    const t = e.changedTouches[0];
+    joyPointerId = t.identifier;
+    joyMoveWithClient(t.clientX, t.clientY);
+  } else {
+    joyPointerId = 'mouse';
+    joyMoveWithClient(e.clientX, e.clientY);
+  }
 }
 function joyMove(e) {
-  if (touchId === null) return;
-  let t;
+  if (!joyActive) return;
+  e.preventDefault();
   if (e.changedTouches) {
-    for (const ct of e.changedTouches) if (ct.identifier === touchId) t = ct;
-    if (!t) return;
-  } else t = e;
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyPointerId) {
+        joyMoveWithClient(t.clientX, t.clientY);
+        return;
+      }
+    }
+  } else {
+    joyMoveWithClient(e.clientX, e.clientY);
+  }
+}
+function joyMoveWithClient(cx, cy) {
   const r = joy.getBoundingClientRect();
-  let dx = t.clientX - (r.left + r.width / 2);
-  let dy = t.clientY - (r.top + r.height / 2);
+  let dx = cx - (r.left + r.width / 2);
+  let dy = cy - (r.top + r.height / 2);
   const max = r.width / 2 - 12;
   const d = Math.hypot(dx, dy);
   if (d > max) { dx = dx / d * max; dy = dy / d * max; }
@@ -507,42 +533,55 @@ function joyMove(e) {
   joyVec.x = dx / max;
   joyVec.y = dy / max;
 }
-function joyEnd() { touchId = null; joyVec.x = 0; joyVec.y = 0; knob.style.transform = 'translate(0,0)'; }
+function joyEnd(e) {
+  if (e && e.changedTouches) {
+    for (const t of e.changedTouches) {
+      if (t.identifier !== joyPointerId) return;
+    }
+  }
+  joyActive = false;
+  joyPointerId = null;
+  joyVec.x = 0;
+  joyVec.y = 0;
+  knob.style.transform = 'translate(0,0)';
+}
 
-joy.addEventListener('touchstart', e => { e.preventDefault(); joyStart(e); }, { passive: false });
-joy.addEventListener('touchmove', e => { e.preventDefault(); joyMove(e); }, { passive: false });
-joy.addEventListener('touchend', e => { e.preventDefault(); joyEnd(); }, { passive: false });
-joy.addEventListener('touchcancel', joyEnd);
+joy.addEventListener('touchstart', joyStart, { passive: false });
+joy.addEventListener('touchmove', joyMove, { passive: false });
+joy.addEventListener('touchend', joyEnd, { passive: false });
+joy.addEventListener('touchcancel', joyEnd, { passive: false });
 joy.addEventListener('mousedown', joyStart);
-addEventListener('mousemove', e => { if (touchId !== null) joyMove(e); });
-addEventListener('mouseup', () => { if (touchId !== null) joyEnd(); });
+window.addEventListener('mousemove', joyMove);
+window.addEventListener('mouseup', joyEnd);
 
 let gas = false, brake = false;
-const bGas = document.getElementById('bGas');
-const bBrake = document.getElementById('bBrake');
-const bEnter = document.getElementById('bEnter');
-const bAct = document.getElementById('bAct');
-const bShoot = document.getElementById('bShoot');
-
 function holdBtn(el, setter) {
-  const on = e => { e.preventDefault(); setter(true); };
-  const off = e => { e.preventDefault(); setter(false); };
-  el.addEventListener('touchstart', on, { passive: false });
-  el.addEventListener('touchend', off, { passive: false });
-  el.addEventListener('mousedown', on);
-  el.addEventListener('mouseup', off);
+  el.addEventListener('touchstart', e => { e.preventDefault(); setter(true); }, { passive: false });
+  el.addEventListener('touchend', e => { e.preventDefault(); setter(false); }, { passive: false });
+  el.addEventListener('touchcancel', () => setter(false));
+  el.addEventListener('mousedown', e => { e.preventDefault(); setter(true); });
+  el.addEventListener('mouseup', () => setter(false));
   el.addEventListener('mouseleave', () => setter(false));
 }
-holdBtn(bGas, v => gas = v);
-holdBtn(bBrake, v => brake = v);
+holdBtn(document.getElementById('bGas'), v => gas = v);
+holdBtn(document.getElementById('bBrake'), v => brake = v);
 
-function bindClick(el, fn) {
-  el.addEventListener('touchstart', e => { e.preventDefault(); fn(); }, { passive: false });
-  el.addEventListener('click', fn);
+// ВАЖНО: не дублировать touchstart+click — только pointerdown
+function bindTap(el, fn) {
+  let lastTap = 0;
+  const handler = e => {
+    if (e) e.preventDefault();
+    const now = performance.now();
+    if (now - lastTap < 300) return; // защита от двойного срабатывания
+    lastTap = now;
+    fn();
+  };
+  el.addEventListener('touchend', handler, { passive: false });
+  el.addEventListener('click', handler);
 }
-bindClick(bEnter, () => toggleCar());
-bindClick(bAct, () => action());
-bindClick(bShoot, () => shoot());
+bindTap(document.getElementById('bEnter'), () => toggleCar());
+bindTap(document.getElementById('bAct'), () => action());
+bindTap(document.getElementById('bShoot'), () => shoot());
 
 /* ---------- Действия ---------- */
 function toggleCar() {
@@ -585,6 +624,7 @@ function shoot() {
 
 function action() {
   if (!state.missionActive) return;
+  // Миссия 3 — Разборка (индекс 2). state.mission уже указывает на следующую.
   if (state.mission === 3) {
     state.key = true;
     notify('ДЕЙСТВИЕ! Разборка началась.');
@@ -593,12 +633,73 @@ function action() {
 
 /* ---------- Миссии ---------- */
 const missions = [
-  { name: 'Миссия 1: Курьер', start() { state.missionTarget = new THREE.Vector3(60, 0, -58); state.missionTimer = 90; showDialog('Босс', 'Доставь посылку на набережную за 90 секунд. Не подведи!'); }, check() { return player.position.distanceTo(state.missionTarget) < 6; }, fail() { return state.missionTimer <= 0; }, done() { state.money += 500; notify('✅ Миссия выполнена! +500$'); state.missionActive = false; nextMission(3000); } },
-  { name: 'Миссия 2: Погоня', start() { const c = spawnCar(player.position.x + 20, player.position.z + 10, 0, 'suv', carBodyMats[0]); c.userData.ai = 'chaser'; state.chaser = c; state.missionTarget = new THREE.Vector3(-150, 0, RIVER_Z); state.missionTimer = 80; showDialog('Босс', 'Тебя преследуют! Уходи через мост на другой берег Амура!'); }, check() { return player.position.distanceTo(state.missionTarget) < 12; }, fail() { if (state.chaser && player.position.distanceTo(state.chaser.position) < 4) state.hp -= 0.5; return state.missionTimer <= 0 || state.hp <= 0; }, done() { state.money += 800; if (state.chaser) { scene.remove(state.chaser); const i = cars.indexOf(state.chaser); if (i >= 0) cars.splice(i, 1); state.chaser = null; } notify('✅ Ушёл от погони! +800$'); state.missionActive = false; nextMission(3000); } },
-  { name: 'Миссия 3: Разборка', start() { state.missionTarget = new THREE.Vector3(0, 0, 0); state.missionTimer = 120; state.key = false; showDialog('Босс', 'Приезжай на площадь и нажми ДЕЙСТВ рядом с целью.'); }, check() { return player.position.distanceTo(state.missionTarget) < 10 && state.key; }, fail() { return state.missionTimer <= 0; }, done() { state.money += 1000; notify('✅ Разборка окончена! +1000$'); state.missionActive = false; nextMission(3000); } },
-  { name: 'Миссия 4: Стрельба', start() { state.missionTarget = new THREE.Vector3(120, 0, 60); state.missionTimer = 120; state.kills = 0; showDialog('Босс', 'На сопках враги. Застрели 3 цели кнопкой 🔫.'); }, check() { return state.kills >= 3; }, fail() { return state.missionTimer <= 0; }, done() { state.money += 1200; notify('✅ Стрельба окончена! +1200$'); state.missionActive = false; nextMission(3000); } },
-  { name: 'Миссия 5: Автогонка', start() { state.missionTarget = new THREE.Vector3(-120, 0, -60); state.missionTimer = 70; showDialog('Босс', 'Гонка до западной набережной! Быстро!'); }, check() { return player.position.distanceTo(state.missionTarget) < 10; }, fail() { return state.missionTimer <= 0; }, done() { state.money += 1500; notify('✅ Гонка выиграна! +1500$'); state.missionActive = false; nextMission(3000); } },
-  { name: 'Финал', start() { state.missionTarget = new THREE.Vector3(120, 0, 80); state.missionTimer = 150; showDialog('Босс', 'Последнее дело. Приезжай на сопки.'); }, check() { return player.position.distanceTo(state.missionTarget) < 12; }, fail() { return state.missionTimer <= 0; }, done() { state.money += 5000; notify('🏆 Финал! Ты — король Хабаровска! +5000$', 5000); showDialog('Финал', 'Ты справился. Город твой. Конец.', 8000); state.missionActive = false; state.mission = 99; saveProgress(); } },
+  {
+    name: 'Миссия 1: Курьер',
+    start() { state.missionTarget = new THREE.Vector3(60, 0, -58); state.missionTimer = 90; showDialog('Босс', 'Доставь посылку на набережную за 90 секунд. Не подведи!'); },
+    check() { return state.missionTarget && player.position.distanceTo(state.missionTarget) < 6; },
+    fail() { return state.missionTimer <= 0; },
+    done() { state.money += 500; notify('✅ Миссия выполнена! +500$'); state.missionActive = false; state.missionTarget = null; nextMission(3000); }
+  },
+  {
+    name: 'Миссия 2: Погоня',
+    start() {
+      const c = spawnCar(player.position.x + 20, player.position.z + 10, 0, 'suv', carBodyMats[0]);
+      c.userData.ai = 'chaser';
+      state.chaser = c;
+      state.missionTarget = new THREE.Vector3(-150, 0, RIVER_Z);
+      state.missionTimer = 80;
+      showDialog('Босс', 'Тебя преследуют! Уходи через мост на другой берег Амура!');
+    },
+    check() { return state.missionTarget && player.position.distanceTo(state.missionTarget) < 12; },
+    fail() {
+      if (state.chaser && player.position.distanceTo(state.chaser.position) < 4) state.hp -= 0.5;
+      return state.missionTimer <= 0 || state.hp <= 0;
+    },
+    done() {
+      state.money += 800;
+      if (state.chaser) { scene.remove(state.chaser); const i = cars.indexOf(state.chaser); if (i >= 0) cars.splice(i, 1); state.chaser = null; }
+      notify('✅ Ушёл от погони! +800$');
+      state.missionActive = false;
+      state.missionTarget = null;
+      nextMission(3000);
+    }
+  },
+  {
+    name: 'Миссия 3: Разборка',
+    start() { state.missionTarget = new THREE.Vector3(0, 0, 0); state.missionTimer = 120; state.key = false; showDialog('Босс', 'Приезжай на площадь и нажми ДЕЙСТВ рядом с целью.'); },
+    check() { return state.key && state.missionTarget && player.position.distanceTo(state.missionTarget) < 10; },
+    fail() { return state.missionTimer <= 0; },
+    done() { state.money += 1000; notify('✅ Разборка окончена! +1000$'); state.missionActive = false; state.missionTarget = null; nextMission(3000); }
+  },
+  {
+    name: 'Миссия 4: Стрельба',
+    start() { state.missionTarget = new THREE.Vector3(120, 0, 60); state.missionTimer = 120; state.kills = 0; showDialog('Босс', 'На сопках враги. Застрели 3 цели кнопкой 🔫.'); },
+    check() { return state.kills >= 3; },
+    fail() { return state.missionTimer <= 0; },
+    done() { state.money += 1200; notify('✅ Стрельба окончена! +1200$'); state.missionActive = false; state.missionTarget = null; nextMission(3000); }
+  },
+  {
+    name: 'Миссия 5: Автогонка',
+    start() { state.missionTarget = new THREE.Vector3(-120, 0, -60); state.missionTimer = 70; showDialog('Босс', 'Гонка до западной набережной! Быстро!'); },
+    check() { return state.missionTarget && player.position.distanceTo(state.missionTarget) < 10; },
+    fail() { return state.missionTimer <= 0; },
+    done() { state.money += 1500; notify('✅ Гонка выиграна! +1500$'); state.missionActive = false; state.missionTarget = null; nextMission(3000); }
+  },
+  {
+    name: 'Финал',
+    start() { state.missionTarget = new THREE.Vector3(120, 0, 80); state.missionTimer = 150; showDialog('Босс', 'Последнее дело. Приезжай на сопки.'); },
+    check() { return state.missionTarget && player.position.distanceTo(state.missionTarget) < 12; },
+    fail() { return state.missionTimer <= 0; },
+    done() {
+      state.money += 5000;
+      notify('🏆 Финал! Ты — король Хабаровска! +5000$', 5000);
+      showDialog('Финал', 'Ты справился. Город твой. Конец.', 8000);
+      state.missionActive = false;
+      state.missionTarget = null;
+      state.mission = 99;
+      saveProgress();
+    }
+  },
 ];
 
 function nextMission(delay = 3000) {
@@ -614,12 +715,17 @@ function nextMission(delay = 3000) {
   }, delay);
 }
 function saveProgress() {
-  localStorage.setItem('khab_gta', JSON.stringify({ mission: state.mission, money: state.money, hp: state.hp }));
+  try { localStorage.setItem('khab_gta', JSON.stringify({ mission: state.mission, money: state.money, hp: state.hp })); } catch (e) { }
 }
 function loadProgress() {
-  const d = localStorage.getItem('khab_gta');
-  if (!d) return;
-  try { const p = JSON.parse(d); state.mission = p.mission || 0; state.money = p.money || 0; state.hp = p.hp || 100; } catch (e) { }
+  try {
+    const d = localStorage.getItem('khab_gta');
+    if (!d) return;
+    const p = JSON.parse(d);
+    state.mission = p.mission || 0;
+    state.money = p.money || 0;
+    state.hp = p.hp || 100;
+  } catch (e) { }
 }
 loadProgress();
 
@@ -628,7 +734,7 @@ function updateMissions(dt) {
   const m = missions[state.mission - 1];
   if (!m) return;
   state.missionTimer -= dt;
-  if (m.check()) { m.done(); return; }
+  if (m.check && m.check()) { m.done(); return; }
   if (m.fail && m.fail()) {
     notify('❌ Миссия провалена. Попробуй снова.', 3000);
     state.missionActive = false;
@@ -655,17 +761,16 @@ function updateCamera() {
   }
   camera.position.lerp(desired, 0.1);
   camera.lookAt(target.position.x, target.position.y + 2, target.position.z);
-  // солнце следует за игроком (для теней)
   sun.position.set(player.position.x + 80, 140, player.position.z + 60);
   sun.target.position.copy(player.position);
+  sun.target.updateMatrixWorld();
 }
 
 /* ---------- Обновление ---------- */
-const clock = new THREE.Clock();
+let lastTime = performance.now();
 function update(dt) {
   state.shootCooldown = Math.max(0, state.shootCooldown - dt);
 
-  // игрок пешком
   if (!state.inCar) {
     const speed = 7;
     const mx = joyVec.x * speed * dt;
@@ -677,7 +782,6 @@ function update(dt) {
       camYaw = player.rotation.y;
     }
   } else {
-    // машина
     const c = state.inCar;
     const accel = 22 * (gas ? 1 : 0) - 18 * (brake ? 1 : 0);
     c.userData.speed += accel * dt;
@@ -696,7 +800,6 @@ function update(dt) {
     setEngineSound(c.userData.speed);
   }
 
-  // ближайшая машина
   if (!state.inCar) {
     let best = null, bestD = 6;
     for (const c of cars) {
@@ -707,7 +810,6 @@ function update(dt) {
     state.nearCar = best;
   } else state.nearCar = null;
 
-  // трафик-ИИ
   for (const c of cars) {
     if (c.userData.ai !== 'traffic' || c.userData.occupied) continue;
     const r = c.userData.route;
@@ -724,7 +826,6 @@ function update(dt) {
     c.position.z += Math.cos(c.rotation.y) * 12 * dt;
   }
 
-  // пешеходы
   for (const p of peds) {
     p.position.x += Math.sin(p.userData.dir) * p.userData.speed * dt;
     p.position.z += Math.cos(p.userData.dir) * p.userData.speed * dt;
@@ -733,7 +834,6 @@ function update(dt) {
     if (p.position.z < -40 || p.position.z > CITY) p.userData.dir = -p.userData.dir;
   }
 
-  // преследователь
   if (state.chaser) {
     const ch = state.chaser;
     const dx = player.position.x - ch.position.x;
@@ -743,13 +843,12 @@ function update(dt) {
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
     ch.rotation.y += diff * 1.5 * dt;
-    const speed = 20;
-    ch.position.x += Math.sin(ch.rotation.y) * speed * dt;
-    ch.position.z += Math.cos(ch.rotation.y) * speed * dt;
+    const spd = 20;
+    ch.position.x += Math.sin(ch.rotation.y) * spd * dt;
+    ch.position.z += Math.cos(ch.rotation.y) * spd * dt;
     if (Math.hypot(dx, dz) < 5 && Math.random() < 0.02) state.hp -= 1;
   }
 
-  // пули
   for (let i = state.bullets.length - 1; i >= 0; i--) {
     const b = state.bullets[i];
     b.position.addScaledVector(b.userData.dir, 60 * dt);
@@ -760,7 +859,6 @@ function update(dt) {
     }
   }
 
-  // маркер
   if (state.missionTarget) {
     if (!state.marker) {
       state.marker = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 6, 12, 1, true), M.marker);
@@ -785,8 +883,9 @@ function update(dt) {
 
 /* ---------- Запуск ---------- */
 let running = false;
-function loop() {
-  const dt = Math.min(0.05, clock.getDelta());
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
   update(dt);
   updateCamera();
   renderer.render(scene, camera);
@@ -794,7 +893,10 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-const playBtn = document.getElementById('playBtn');
+// Разрешаем кнопку ПОСЛЕ загрузки движка
+playBtn.disabled = false;
+playBtn.textContent = 'ИГРАТЬ';
+
 playBtn.addEventListener('click', () => {
   if (running) return;
   running = true;
@@ -807,8 +909,8 @@ playBtn.addEventListener('click', () => {
   } else {
     elObj.textContent = 'Сюжет пройден. Свободная игра!';
   }
-  clock.getDelta();
-  loop();
+  lastTime = performance.now();
+  requestAnimationFrame(loop);
 });
 
 addEventListener('resize', () => {
