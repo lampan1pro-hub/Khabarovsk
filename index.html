@@ -6,7 +6,7 @@
 <title>ГТА Хабаровск — Артём</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;overflow:hidden;background:#0a111a;font-family:'Segoe UI',Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+body{margin:0;overflow:hidden;background:#091018;font-family:'Segoe UI',Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%}
 #ctl{position:fixed;inset:0;z-index:2}
 .hud{position:fixed;pointer-events:none;text-shadow:0 2px 5px rgba(0,0,0,.9);font-weight:bold;z-index:4;transition:opacity .3s}
@@ -26,16 +26,24 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%}
 .stk i{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.72)}
 #dlg{position:fixed;left:6%;right:6%;bottom:18px;background:linear-gradient(180deg,rgba(16,24,36,.94),rgba(7,11,18,.97));border:2px solid #ffd84a;border-radius:12px;padding:14px 18px;display:none;z-index:15;font-size:16px;box-shadow:0 8px 25px rgba(0,0,0,.8)}
 #dt{line-height:1.45;margin-bottom:8px}
-button{font-size:16px;padding:11px 18px;margin:5px;border-radius:8px;border:2px solid #fff;background:#1e375a;color:#fff;cursor:pointer;font-weight:bold;transition:background .15s,transform .1s}
+button{font-size:16px;padding:11px 18px;margin:5px;border-radius:8px;border:2px solid #fff;background:#1e375a;color:#fff;cursor:pointer;font-weight:bold;transition:background .15s,transform .1s,box-shadow .15s,border-color .15s;pointer-events:auto;touch-action:manipulation}
 button:hover{background:#2b4f80}button:active{transform:scale(.97)}
-.ov{position:fixed;inset:0;background:radial-gradient(circle at top,#1d3b63 0%,#0d1828 58%,#060a11 100%);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:25;text-align:center;padding:20px}
-.menu-card{background:rgba(10,18,30,.78);border:1px solid rgba(255,216,74,.38);border-radius:20px;padding:28px 26px 24px;width:min(92vw,360px);box-shadow:0 20px 50px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center}
-.menu-sub{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:#9ec2eb;margin-bottom:8px;font-weight:700}
-.ov h1{margin:0 0 22px;font-size:36px;line-height:1.08;color:#ffd84a;text-shadow:0 4px 14px rgba(0,0,0,.9),0 0 24px rgba(255,216,74,.22);letter-spacing:1.2px}
-.ov button{width:100%;max-width:270px;padding:13px 18px;margin:6px 0;border-radius:11px;border:1.5px solid rgba(255,255,255,.25);background:linear-gradient(180deg,#254773,#172d4a);box-shadow:0 6px 16px rgba(0,0,0,.4)}
-.ov button:hover{background:linear-gradient(180deg,#305b94,#1d385c);border-color:#ffd84a}
-.ov button.primary-btn{background:linear-gradient(180deg,#f5c42e,#d49b12);color:#111622;border-color:#ffe885;box-shadow:0 8px 20px rgba(245,196,46,.28)}
-.ov button.primary-btn:hover{background:linear-gradient(180deg,#ffd447,#e3a819)}
+
+.ov{position:fixed;inset:0;background:
+  radial-gradient(circle at 50% 15%,rgba(255,216,74,.14),transparent 42%),
+  radial-gradient(circle at 80% 80%,rgba(41,121,255,.16),transparent 45%),
+  linear-gradient(165deg,#0d1b2e 0%,#08101c 58%,#04080f 100%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;z-index:40;text-align:center;padding:20px;pointer-events:auto;touch-action:manipulation}
+.menu-card{position:relative;background:linear-gradient(180deg,rgba(16,28,46,.88),rgba(8,14,24,.94));border:1px solid rgba(255,216,74,.42);border-radius:24px;padding:30px 26px 26px;width:min(92vw,375px);box-shadow:0 24px 60px rgba(0,0,0,.82),0 0 36px rgba(255,216,74,.08),inset 0 1px 0 rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center}
+.menu-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(255,216,74,.12);border:1px solid rgba(255,216,74,.32);color:#ffd84a;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:800;margin-bottom:10px}
+.menu-sub{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9bc0ea;margin-bottom:8px;font-weight:700}
+.ov h1{margin:0 0 18px;font-size:38px;line-height:1.05;background:linear-gradient(180deg,#fff099 0%,#ffd84a 55%,#e09f10 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.85));letter-spacing:1.5px}
+.menu-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);margin:4px 0 14px}
+.ov button{width:100%;max-width:285px;padding:13px 18px;margin:6px 0;border-radius:13px;border:1.5px solid rgba(255,255,255,.22);background:linear-gradient(180deg,#23446e,#142842);box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);font-size:16px}
+.ov button:hover{background:linear-gradient(180deg,#2e588e,#1a3456);border-color:#ffd84a;box-shadow:0 10px 22px rgba(0,0,0,.55),0 0 14px rgba(255,216,74,.18)}
+.ov button.primary-btn{background:linear-gradient(180deg,#ffe05d,#e0a214);color:#101520;border-color:#fff0a6;box-shadow:0 10px 24px rgba(224,162,20,.34),inset 0 1px 0 rgba(255,255,255,.55)}
+.ov button.primary-btn:hover{background:linear-gradient(180deg,#ffea7a,#f0b11d);box-shadow:0 12px 28px rgba(240,177,29,.45)}
+.save-note{margin-top:10px;font-size:12px;color:#8faad0;min-height:16px}
 
 .cbar{position:fixed;left:0;right:0;height:0;background:#000;z-index:12;transition:height .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 #cbar-t{top:0}#cbar-b{bottom:0}
@@ -87,27 +95,34 @@ body.cinematic .hud,body.cinematic .b{opacity:0;pointer-events:none}
 
 <div class="ov" id="menu" style="display:flex">
   <div class="menu-card">
-    <div class="menu-sub">Дальний Восток • История Артёма</div>
+    <div class="menu-badge">Хабаровск • Криминальная драма</div>
+    <div class="menu-sub">История Артёма Громова</div>
     <h1>ГТА<br>ХАБАРОВСК</h1>
+    <div class="menu-divider"></div>
     <button id="m2" class="primary-btn">Продолжить</button>
     <button id="m1">Новая игра</button>
     <button id="m3">Настройки</button>
+    <div class="save-note" id="save-status"></div>
   </div>
 </div>
 <div class="ov" id="set">
   <div class="menu-card">
+    <div class="menu-badge">Конфигурация</div>
     <div class="menu-sub">Параметры игры</div>
     <h1>Настройки</h1>
+    <div class="menu-divider"></div>
     <button id="s1"></button>
     <button id="s2"></button>
     <button id="s3"></button>
-    <button id="s4">Назад</button>
+    <button id="s4" class="primary-btn">Назад</button>
   </div>
 </div>
 <div class="ov" id="pause">
   <div class="menu-card">
-    <div class="menu-sub">Игра приостановлена</div>
+    <div class="menu-badge">Пауза</div>
+    <div class="menu-sub">Город ждёт</div>
     <h1>Пауза</h1>
+    <div class="menu-divider"></div>
     <button id="p1" class="primary-btn">Продолжить</button>
     <button id="p2">Аптечка +50 ❤ (150 ₽)</button>
     <button id="p3">Взятка: −1★ (400 ₽)</button>
@@ -117,7 +132,7 @@ body.cinematic .hud,body.cinematic .b{opacity:0;pointer-events:none}
 <div class="ov" id="end">
   <div class="menu-card">
     <h1 id="et"></h1>
-    <div id="ed" style="max-width:92%;margin-bottom:18px;font-size:16px;line-height:1.5"></div>
+    <div id="ed" style="max-width:92%;margin-bottom:18px;font-size:16px;line-height:1.5;color:#dce8f7"></div>
     <button id="e1" class="primary-btn">В меню</button>
   </div>
 </div>
@@ -358,7 +373,7 @@ const TY={
   cop:{w:2.05,l:4.5,h:1.15,vm:38,ac:18}
 };
 
-// ---------- CITY BUILDER (NO BUILDINGS ON ROADS OR OVERLAPPING, BRIDGES CLEAR OF ROADWAY)
+// ---------- CITY BUILDER
 function build(){
   const SV=[],WV=[],SS=[],SC=[];COL=[];LP=[];BL=[];MP=[];TL=[];
   const sb=(x,y,z,w,h,d,c,T=SV,r=0)=>{c=C(c);T.push(x,y,z,r,w,h,d,0,c[0],c[1],c[2],1)};
@@ -945,7 +960,7 @@ let mi=0;setInterval(()=>{if($('menu').style.display=='flex'&&S.snd&&AC){tone([2
 // ---------- INPUT
 const tc={},KY={};let btn={j:0,r:0,p:0,e:0},cBtn={gas:0,rev:0,left:0,right:0};
 const ctl=$('ctl');
-ctl.addEventListener('pointerdown',e=>{aud();if(G.cs)return;const s=e.clientX<innerWidth/2?'l':'r';if(Object.values(tc).some(o=>o.s==s))return;try{ctl.setPointerCapture(e.pointerId)}catch(_){}tc[e.pointerId]={s,ox:e.clientX,oy:e.clientY};const el=$(s=='l'?'sl':'sr');el.style.display='block';el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';el.firstChild.style.transform=''});
+ctl.addEventListener('pointerdown',e=>{aud();if(G.cs||G.pause)return;const s=e.clientX<innerWidth/2?'l':'r';if(Object.values(tc).some(o=>o.s==s))return;try{ctl.setPointerCapture(e.pointerId)}catch(_){}tc[e.pointerId]={s,ox:e.clientX,oy:e.clientY};const el=$(s=='l'?'sl':'sr');el.style.display='block';el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';el.firstChild.style.transform=''});
 ctl.addEventListener('pointermove',e=>{const o=tc[e.pointerId];if(!o)return;let dx=e.clientX-o.ox,dy=e.clientY-o.oy;const l=hyp(dx,dy),m=50;if(l>m){dx*=m/l;dy*=m/l}const v=o.s=='l'?J:Cm;v.x=dx/m;v.y=dy/m;$(o.s=='l'?'sl':'sr').firstChild.style.transform=`translate(${dx}px,${dy}px)`});
 const up=e=>{const o=tc[e.pointerId];if(!o)return;const v=o.s=='l'?J:Cm;v.x=v.y=0;$(o.s=='l'?'sl':'sr').style.display='none';delete tc[e.pointerId]};
 ctl.addEventListener('pointerup',up);ctl.addEventListener('pointercancel',up);
@@ -2248,34 +2263,68 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ---------- MENUS
-const show=i=>['menu','set','pause','end'].forEach(k=>$(k).style.display=k==i?'flex':'none');
+function updateMenuSaveInfo(){
+  const d=loadStore('ghS1');
+  const hasSave=typeof d.m==='number'&&!isNaN(d.m)&&d.m>=0;
+  $('save-status').textContent=hasSave
+    ?'Сохранение: глава '+(Math.min(d.m,MS.length-1)+1)+' • '+(d.money||0)+' ₽'
+    :'Новое прохождение доступно';
+  $('m2').style.opacity=hasSave?'1':'0.88';
+}
+const show=i=>{
+  ['menu','set','pause','end'].forEach(k=>{
+    const el=$(k);
+    if(el)el.style.display=k==i?'flex':'none';
+  });
+  if(i=='menu')updateMenuSaveInfo();
+};
 function newGame(l){
-  G.m=0;G.money=0;G.st=0;G.tm=.32;P.hp=100;P.maxHp=100;P.str=1;P.gymReps=0;P.car=null;
-  P.x=SPAWN.x;P.z=SPAWN.z;P.a=SPAWN.a;cy=0;
+  sets();
+  G.m=0;G.g=0;G.money=0;G.st=0;G.hd=0;G.tm=.32;G.dlg=0;G.cs=null;G.carAnim=null;
+  P.hp=100;P.maxHp=100;P.str=1;P.gymReps=0;P.car=null;P.pc=0;P.ic=0;P.sw=0;P.spd=0;P.y=0;P.vy=0;
+  P.x=SPAWN.x;P.z=SPAWN.z;P.a=SPAWN.a;cy=0;cp=.42;
   if(l){
     const d=loadStore('ghS1');
-    G.m=d.m||0;G.money=d.money||0;G.tm=d.tm||.32;
-    P.str=cl(d.str||1,1,MAX_STR);P.gymReps=d.gymReps||0;
-    P.maxHp=100+(P.str-1)*10;P.hp=P.maxHp;
+    G.m=Math.max(0,d.m||0);
+    G.money=Math.max(0,d.money||0);
+    G.tm=typeof d.tm==='number'?d.tm:.32;
+    P.str=cl(d.str||1,1,MAX_STR);
+    P.gymReps=Math.max(0,d.gymReps||0);
+    P.maxHp=100+(P.str-1)*10;
+    P.hp=P.maxHp;
   }
   if(G.m>=MS.length)G.m=MS.length-1;
   show(null);aud();G.pause=0;initW();
   if(G.m==0)playCS(CS_PROLOGUE,startM);else startM();
 }
-$('m2').onclick=()=>{if(loadStore('ghS1').m!=null)newGame(1);else newGame(0)};
-$('m1').onclick=()=>newGame(0);
-$('m3').onclick=()=>{aud();show('set')};
-$('bm').onclick=()=>{if(!G.cs){G.pause=1;show('pause')}};
-$('p1').onclick=()=>{G.pause=0;show(null)};
-$('p2').onclick=()=>{if(G.money>=150){G.money-=150;P.hp=Math.min(P.maxHp||100,P.hp+50)}};
-$('p3').onclick=()=>{if(G.money>=400&&G.st>0){G.money-=400;G.st--}};
-$('p4').onclick=()=>{save();show('menu')};
-$('e1').onclick=()=>show('menu');
-function sets(){$('s1').textContent='Графика: '+['Низкая','Средняя','Высокая'][S.q];$('s2').textContent='Тени: '+(S.sh?'вкл':'выкл');$('s3').textContent='Звук: '+(S.snd?'вкл':'выкл');saveStore('ghS',S);size()}
-$('s1').onclick=()=>{S.q=(S.q+1)%3;sets()};$('s2').onclick=()=>{S.sh^=1;sets()};$('s3').onclick=()=>{S.snd^=1;sets()};$('s4').onclick=()=>show('menu');
+function sets(){
+  $('s1').textContent='Графика: '+['Низкая','Средняя','Высокая'][S.q%3];
+  $('s2').textContent='Тени: '+(S.sh?'вкл':'выкл');
+  $('s3').textContent='Звук: '+(S.snd?'вкл':'выкл');
+  saveStore('ghS',S);
+  size();
+}
+function bindAction(id,fn){
+  const el=$(id);
+  if(!el)return;
+  el.onclick=ev=>{ev.preventDefault();ev.stopPropagation();fn()};
+}
+bindAction('m2',()=>{const d=loadStore('ghS1');if(typeof d.m==='number'&&!isNaN(d.m))newGame(1);else newGame(0)});
+bindAction('m1',()=>newGame(0));
+bindAction('m3',()=>{aud();sets();show('set')});
+bindAction('bm',()=>{if(!G.cs){G.pause=1;show('pause')}});
+bindAction('p1',()=>{G.pause=0;show(null)});
+bindAction('p2',()=>{if(G.money>=150){G.money-=150;P.hp=Math.min(P.maxHp||100,P.hp+50)}});
+bindAction('p3',()=>{if(G.money>=400&&G.st>0){G.money-=400;G.st--}});
+bindAction('p4',()=>{save();G.pause=1;show('menu')});
+bindAction('e1',()=>{G.pause=1;show('menu')});
+bindAction('s1',()=>{S.q=(S.q+1)%3;sets()});
+bindAction('s2',()=>{S.sh=S.sh?0:1;sets()});
+bindAction('s3',()=>{S.snd=S.snd?0:1;sets();if(S.snd)aud()});
+bindAction('s4',()=>show('menu'));
 
 try{glInit()}catch(e){swInit()}
-sets();build();initW();G.pause=1;requestAnimationFrame(loop);
+sets();build();initW();updateMenuSaveInfo();G.pause=1;requestAnimationFrame(loop);
 </script>
 </body>
-  </html>
+</html>
