@@ -28,9 +28,14 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%}
 #dt{line-height:1.45;margin-bottom:8px}
 button{font-size:16px;padding:11px 18px;margin:5px;border-radius:8px;border:2px solid #fff;background:#1e375a;color:#fff;cursor:pointer;font-weight:bold;transition:background .15s,transform .1s}
 button:hover{background:#2b4f80}button:active{transform:scale(.97)}
-.ov{position:fixed;inset:0;background:radial-gradient(circle at center,#1b3252,#090f19);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:25;text-align:center}
-.ov h1{margin:0 0 22px;font-size:38px;color:#ffd84a;text-shadow:0 4px 12px #000,2px 2px #800;letter-spacing:1px}
-.ov button{width:250px}
+.ov{position:fixed;inset:0;background:radial-gradient(circle at top,#1d3b63 0%,#0d1828 58%,#060a11 100%);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:25;text-align:center;padding:20px}
+.menu-card{background:rgba(10,18,30,.78);border:1px solid rgba(255,216,74,.38);border-radius:20px;padding:28px 26px 24px;width:min(92vw,360px);box-shadow:0 20px 50px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center}
+.menu-sub{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:#9ec2eb;margin-bottom:8px;font-weight:700}
+.ov h1{margin:0 0 22px;font-size:36px;line-height:1.08;color:#ffd84a;text-shadow:0 4px 14px rgba(0,0,0,.9),0 0 24px rgba(255,216,74,.22);letter-spacing:1.2px}
+.ov button{width:100%;max-width:270px;padding:13px 18px;margin:6px 0;border-radius:11px;border:1.5px solid rgba(255,255,255,.25);background:linear-gradient(180deg,#254773,#172d4a);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.ov button:hover{background:linear-gradient(180deg,#305b94,#1d385c);border-color:#ffd84a}
+.ov button.primary-btn{background:linear-gradient(180deg,#f5c42e,#d49b12);color:#111622;border-color:#ffe885;box-shadow:0 8px 20px rgba(245,196,46,.28)}
+.ov button.primary-btn:hover{background:linear-gradient(180deg,#ffd447,#e3a819)}
 
 .cbar{position:fixed;left:0;right:0;height:0;background:#000;z-index:12;transition:height .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 #cbar-t{top:0}#cbar-b{bottom:0}
@@ -81,29 +86,40 @@ body.cinematic .hud,body.cinematic .b{opacity:0;pointer-events:none}
 <div id="dlg"><div id="dt"></div><div id="ch"></div><button id="db">Дальше ▶</button></div>
 
 <div class="ov" id="menu" style="display:flex">
-  <h1>ГТА<br>ХАБАРОВСК</h1>
-  <button id="m1">Новая игра</button>
-  <button id="m2">Продолжить</button>
-  <button id="m3">Настройки</button>
+  <div class="menu-card">
+    <div class="menu-sub">Дальний Восток • История Артёма</div>
+    <h1>ГТА<br>ХАБАРОВСК</h1>
+    <button id="m2" class="primary-btn">Продолжить</button>
+    <button id="m1">Новая игра</button>
+    <button id="m3">Настройки</button>
+  </div>
 </div>
 <div class="ov" id="set">
-  <h1>Настройки</h1>
-  <button id="s1"></button>
-  <button id="s2"></button>
-  <button id="s3"></button>
-  <button id="s4">Назад</button>
+  <div class="menu-card">
+    <div class="menu-sub">Параметры игры</div>
+    <h1>Настройки</h1>
+    <button id="s1"></button>
+    <button id="s2"></button>
+    <button id="s3"></button>
+    <button id="s4">Назад</button>
+  </div>
 </div>
 <div class="ov" id="pause">
-  <h1>Пауза</h1>
-  <button id="p1">Продолжить</button>
-  <button id="p2">Аптечка +50 ❤ (150 ₽)</button>
-  <button id="p3">Взятка: −1★ (400 ₽)</button>
-  <button id="p4">В меню</button>
+  <div class="menu-card">
+    <div class="menu-sub">Игра приостановлена</div>
+    <h1>Пауза</h1>
+    <button id="p1" class="primary-btn">Продолжить</button>
+    <button id="p2">Аптечка +50 ❤ (150 ₽)</button>
+    <button id="p3">Взятка: −1★ (400 ₽)</button>
+    <button id="p4">В меню</button>
+  </div>
 </div>
 <div class="ov" id="end">
-  <h1 id="et"></h1>
-  <div id="ed" style="max-width:80%;margin-bottom:20px;font-size:18px;line-height:1.5"></div>
-  <button id="e1">В меню</button>
+  <div class="menu-card">
+    <h1 id="et"></h1>
+    <div id="ed" style="max-width:92%;margin-bottom:18px;font-size:16px;line-height:1.5"></div>
+    <button id="e1" class="primary-btn">В меню</button>
+  </div>
 </div>
 
 <script>
@@ -117,7 +133,7 @@ return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+
 
 // ---------- GL & MULTI-SHAPE INSTANCE ENGINE
 let cv=$('c'),rt,sctx,SW=0,gl,ia,pr,uV,uF,uK,uE,uD,uT,uX,aP,aN,iP,iS,iC;
-let cubeB,cylB,sphB,cubeN=0,cylN=0,sphN=0,dynB,dynCylB,dynSphB,statB=null,SVa=[],WVa=[],BL=[],MP=[],MPI;
+let cubeB,cylB,sphB,cubeN=0,cylN=0,sphN=0,dynB,dynCylB,dynSphB,statB=null,SVa=[],WVa=[],BL=[],MP=[],MPI=null;
 let DN=0,DCN=0,DSN=0;
 const MAX_INST=24000, MAX_SUB=7000;
 const DY=new Float32Array(12*MAX_INST);
@@ -2170,7 +2186,7 @@ function openMap(){
   cars.forEach(c=>{if(!c)return;fx.fillStyle=c.cop?'#36f':'#fff';fx.fillRect(X(c.x)-2,Z(c.z)-2,4,4)});
   fx.fillStyle='#ef5350';fx.fillRect(X(GYM.x)-4,Z(GYM.z)-4,8,8);
   if(g){fx.fillStyle='#ffd84a';fx.strokeStyle='#000';fx.lineWidth=2;fx.beginPath();fx.arc(X(g.x),Z(g.z),7,0,7);fx.fill();fx.stroke()}
-  fx.save();fx.translate(X(P.x),Z(P.z));fx.rotate(PI-P.a);fx.scale(1.5,1.5);fx.fillStyle='#0f0';fx.strokeStyle='#000';fx.lineWidth=1.5;fx.beginPath();fx.moveTo(0,-7);fx.lineTo(-5,5);fx.lineTo(0,2);fx.lineTo(5,5);fx.closePath();fx.fill();fx.stroke();fx.restore();
+  fx.save();fx.translate(X(P.x),Z(P.z));fx.rotate(PI-P.a);fx.scale(1.5,1.5);fx.fillStyle='#0f0';fx.strokeStyle='#000';fx.lineWidth=1.5;fx.beginPath();fx.moveTo(0,-7);fx.lineTo(-5,5);fx.lineTo(0,2);fx.lineTo(5,5);c.closePath();fx.fill();fx.stroke();fx.restore();
   $('fm').style.display='flex';
 }
 $('fm').onclick=()=>{$('fm').style.display='none';G.pause=0};$('mm').onclick=openMap;
@@ -2233,8 +2249,8 @@ function newGame(l){
   show(null);aud();G.pause=0;initW();
   if(G.m==0)playCS(CS_PROLOGUE,startM);else startM();
 }
+$('m2').onclick=()=>{if(localStorage.getItem('ghS1'))newGame(1);else newGame(0)};
 $('m1').onclick=()=>newGame(0);
-$('m2').onclick=()=>{if(localStorage.getItem('ghS1'))newGame(1);else{$('m2').textContent='Нет сохранения';setTimeout(()=>$('m2').textContent='Продолжить',1200)}};
 $('m3').onclick=()=>{aud();show('set')};
 $('bm').onclick=()=>{if(!G.cs){G.pause=1;show('pause')}};
 $('p1').onclick=()=>{G.pause=0;show(null)};
