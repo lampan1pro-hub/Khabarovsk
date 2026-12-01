@@ -256,7 +256,6 @@ function flush(){
     drawI(dynSphB,DSN,sphN);
   }
 }
-try{glInit()}catch(e){swInit()}
 
 let CS=[],CW=[],CS_S=[],CS_C=[];
 function mkCh(a){const m=new Map();for(let i=0;i<a.length;i+=12){const big=a[i+4]>500,k=big?'g':Math.floor((a[i]+500)/100)+','+Math.floor((a[i+2]+500)/100);let c=m.get(k);if(!c){c={a:[],x0:1e9,x1:-1e9,z0:1e9,z1:-1e9,g:big};m.set(k,c)}for(let j=0;j<12;j++)c.a.push(a[i+j]);c.x0=Math.min(c.x0,a[i]-a[i+4]);c.x1=Math.max(c.x1,a[i]+a[i+4]);c.z0=Math.min(c.z0,a[i+2]-a[i+6]);c.z1=Math.max(c.z1,a[i+2]+a[i+6])}
@@ -2186,7 +2185,7 @@ function openMap(){
   cars.forEach(c=>{if(!c)return;fx.fillStyle=c.cop?'#36f':'#fff';fx.fillRect(X(c.x)-2,Z(c.z)-2,4,4)});
   fx.fillStyle='#ef5350';fx.fillRect(X(GYM.x)-4,Z(GYM.z)-4,8,8);
   if(g){fx.fillStyle='#ffd84a';fx.strokeStyle='#000';fx.lineWidth=2;fx.beginPath();fx.arc(X(g.x),Z(g.z),7,0,7);fx.fill();fx.stroke()}
-  fx.save();fx.translate(X(P.x),Z(P.z));fx.rotate(PI-P.a);fx.scale(1.5,1.5);fx.fillStyle='#0f0';fx.strokeStyle='#000';fx.lineWidth=1.5;fx.beginPath();fx.moveTo(0,-7);fx.lineTo(-5,5);fx.lineTo(0,2);fx.lineTo(5,5);c.closePath();fx.fill();fx.stroke();fx.restore();
+  fx.save();fx.translate(X(P.x),Z(P.z));fx.rotate(PI-P.a);fx.scale(1.5,1.5);fx.fillStyle='#0f0';fx.strokeStyle='#000';fx.lineWidth=1.5;fx.beginPath();fx.moveTo(0,-7);fx.lineTo(-5,5);fx.lineTo(0,2);fx.lineTo(5,5);fx.closePath();fx.fill();fx.stroke();fx.restore();
   $('fm').style.display='flex';
 }
 $('fm').onclick=()=>{$('fm').style.display='none';G.pause=0};$('mm').onclick=openMap;
@@ -2215,7 +2214,7 @@ function recoverGL(){
     glInit();size();rebuildCh();fixed();
   }catch(x){
     G.lost=0;
-    err(x);
+    swInit();
   }
 }
 function bindCv(){
@@ -2261,6 +2260,7 @@ $('e1').onclick=()=>show('menu');
 function sets(){$('s1').textContent='Графика: '+['Низкая','Средняя','Высокая'][S.q];$('s2').textContent='Тени: '+(S.sh?'вкл':'выкл');$('s3').textContent='Звук: '+(S.snd?'вкл':'выкл');localStorage.setItem('ghS',JSON.stringify(S));size()}
 $('s1').onclick=()=>{S.q=(S.q+1)%3;sets()};$('s2').onclick=()=>{S.sh^=1;sets()};$('s3').onclick=()=>{S.snd^=1;sets()};$('s4').onclick=()=>show('menu');
 
+try{glInit()}catch(e){swInit()}
 sets();build();initW();G.pause=1;requestAnimationFrame(loop);
 </script>
 </body>
